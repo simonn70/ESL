@@ -28,7 +28,7 @@ const pageKicker: Record<string, string> = {
 };
 
 const quickActions = [
-  { label: 'New event', href: '/dashboard/admin/events', icon: CalendarPlus },
+  { label: 'New event', href: '/dashboard/admin/events/new', icon: CalendarPlus },
   { label: 'Open events', href: '/dashboard/admin/events', icon: LayoutDashboard },
   { label: 'Settings', href: '/dashboard/admin/settings', icon: Settings },
 ];
@@ -75,8 +75,6 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
 
   if (!token) return null;
 
-  const activeIndex = adminNavItems.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-
   return (
     <div className="min-h-screen bg-surface text-slate-950">
       <div className="grid min-h-screen lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -92,43 +90,32 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
               </div>
             </Link>
 
-            <div className="mt-6 rounded-lg border border-slate-200 bg-surface-subtle p-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Workflow</p>
-              <div className="mt-3 space-y-1">
-                {adminNavItems.map((item, index) => {
+            <nav className="mt-6">
+              <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Navigate</p>
+              <div className="mt-2 space-y-1">
+                {adminNavItems.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                  const completed = activeIndex > index;
 
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${
                         active
                           ? 'bg-slate-950 text-white'
-                          : 'text-slate-700 hover:bg-white hover:text-slate-950'
+                          : 'text-slate-700 hover:bg-surface-subtle hover:text-slate-950'
                       }`}
                     >
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
-                          active
-                            ? 'bg-white text-slate-950'
-                            : completed
-                            ? 'bg-success-tint text-success'
-                            : 'bg-white text-slate-500'
-                        }`}
-                      >
-                        {index + 1}
-                      </span>
                       <Icon size={16} />
-                      <span className="min-w-0 flex-1 truncate">{index === 0 ? 'Overview' : item.label}</span>
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
                       {active ? <ChevronRight size={14} /> : null}
                     </Link>
                   );
                 })}
               </div>
-            </div>
+            </nav>
 
             <div className="mt-5 space-y-2">
               <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Quick actions</p>
@@ -196,7 +183,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
               </div>
 
               <nav className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
-                {adminNavItems.map((item, index) => {
+                {adminNavItems.map((item) => {
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <Link
@@ -206,7 +193,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
                         active ? 'bg-slate-950 text-white' : 'bg-surface-subtle text-slate-700'
                       }`}
                     >
-                      {index === 0 ? 'Overview' : item.label}
+                      {item.label}
                     </Link>
                   );
                 })}

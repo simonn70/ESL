@@ -8,6 +8,20 @@ import { AdminCard, AdminNotice, LoadingButton } from "@/components/dashboard/ad
 
 type EventItem = { _id: string; name: string; venue: string; status: string; startDateTime: string };
 
+// Default to the event that matters right now: a live event, else the nearest
+// upcoming one, else the most recent. Avoids landing on an arbitrary first row.
+const pickDefaultEvent = (list: EventItem[]) => {
+  if (!list.length) return "";
+  const live = list.find((event) => event.status === "live");
+  if (live) return live._id;
+  const now = Date.now();
+  const upcoming = list
+    .filter((event) => new Date(event.startDateTime).valueOf() >= now)
+    .sort((a, b) => new Date(a.startDateTime).valueOf() - new Date(b.startDateTime).valueOf());
+  if (upcoming.length) return upcoming[0]._id;
+  return list[0]._id;
+};
+
 export default function AdminOverviewPage() {
   const { token } = useAdminStore();
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -30,8 +44,9 @@ export default function AdminOverviewPage() {
       return;
     }
 
-    setEvents(data.events || []);
-    setEventId((current) => current || data.events?.[0]?._id || "");
+    const list: EventItem[] = data.events || [];
+    setEvents(list);
+    setEventId((current) => current || pickDefaultEvent(list));
   };
 
   useEffect(() => {
@@ -135,7 +150,7 @@ export default function AdminOverviewPage() {
                 <Gauge size={18} className="text-brand" />
                 <h3 className="font-semibold text-slate-950">Check-in progress</h3>
               </div>
-              <Link href="/dashboard/admin/registration" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700">
+              <Link href={eventId ? `/dashboard/admin/events/${eventId}/registration` : "/dashboard/admin/events"} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700">
                 Open scanner
                 <ArrowRight size={14} />
               </Link>
@@ -169,7 +184,7 @@ export default function AdminOverviewPage() {
                 <Activity size={18} className="text-success" />
                 <h3 className="font-semibold text-slate-950">Recent check-ins</h3>
               </div>
-              <Link href="/dashboard/admin/attendees" className="text-sm font-semibold text-slate-700">View guests</Link>
+              <Link href={eventId ? `/dashboard/admin/events/${eventId}/attendees` : "/dashboard/admin/events"} className="text-sm font-semibold text-slate-700">View guests</Link>
             </div>
             <div className="mt-3 divide-y divide-slate-100">
               {metrics?.recentCheckIns?.length ? metrics.recentCheckIns.map((attendee: any) => (

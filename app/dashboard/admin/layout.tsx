@@ -13,17 +13,9 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     title: 'Plan and publish events.',
     subtitle: 'Create events, confirm dates and capacity, then move each event through draft, scheduled, live, and closed states.',
   },
-  '/dashboard/admin/attendees': {
-    title: 'Build the guest list.',
-    subtitle: 'Add guests, import lists, manage QR passes, and resolve seat assignment before doors open.',
-  },
-  '/dashboard/admin/registration': {
-    title: 'Run check-in with confidence.',
-    subtitle: 'Scan QR passes, identify duplicate attempts, and give staff immediate seat guidance.',
-  },
-  '/dashboard/admin/seats': {
-    title: 'Design and control the seat map.',
-    subtitle: 'Generate sections, drag seats into place, assign guests, and block seats that should stay unavailable.',
+  '/dashboard/admin/events/new': {
+    title: 'Create a new event.',
+    subtitle: 'Set the essentials, schedule and capacity, then review before you publish.',
   },
   '/dashboard/admin/settings': {
     title: 'Configure the workspace.',
@@ -33,12 +25,23 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const meta = pathname.startsWith('/dashboard/admin/events/')
-    ? {
-        title: 'Event workspace.',
-        subtitle: 'Track the selected event’s guests, check-in, seating, and live metrics in one place.',
-      }
-    : pageMeta[pathname] ?? pageMeta['/dashboard/admin'];
+
+  let meta: { title: string; subtitle: string };
+  if (pathname === '/dashboard/admin/events/new') {
+    meta = pageMeta['/dashboard/admin/events/new'];
+  } else if (pathname.endsWith('/edit')) {
+    meta = {
+      title: 'Edit event.',
+      subtitle: 'Update the essentials, schedule and capacity, then save your changes.',
+    };
+  } else if (pathname.startsWith('/dashboard/admin/events/')) {
+    meta = {
+      title: 'Event workspace.',
+      subtitle: 'Track the selected event’s guests, check-in, seating, and live metrics in one place.',
+    };
+  } else {
+    meta = pageMeta[pathname] ?? pageMeta['/dashboard/admin'];
+  }
 
   return (
     <AdminShell title={meta.title} subtitle={meta.subtitle}>

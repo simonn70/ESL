@@ -21,7 +21,8 @@
       "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 1-2: remove dead product layers; rename shop->marketing; purge mock data *)",
       "Bash(xargs wc -l)",
       "Bash(grep -rnoE \".{0,18}#\\(f8fafc|6f5df6|c9dcff|ffffff\\)\\\\b\" app/dashboard app/admin/login components/dashboard)",
-      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 3: unify design system on brand purple; centralize hex into semantic tokens *)"
+      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 3: unify design system on brand purple; centralize hex into semantic tokens *)",
+      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 4: IA rebuild *)"
     ]
   }
 }
