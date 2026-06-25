@@ -75,6 +75,13 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
 
   if (!token) return null;
 
+  const canSee = (item: (typeof adminNavItems)[number]) => {
+    if (!item.requires) return true;
+    if (admin?.role === 'super_admin') return true;
+    return Boolean(admin?.permissions?.[item.requires.area]?.[item.requires.action]);
+  };
+  const navItems = adminNavItems.filter(canSee);
+
   return (
     <div className="min-h-screen bg-surface text-slate-950">
       <div className="grid min-h-screen lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -93,7 +100,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
             <nav className="mt-6">
               <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Navigate</p>
               <div className="mt-2 space-y-1">
-                {adminNavItems.map((item) => {
+                {navItems.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -183,7 +190,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
               </div>
 
               <nav className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
-                {adminNavItems.map((item) => {
+                {navItems.map((item) => {
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <Link

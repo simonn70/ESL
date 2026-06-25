@@ -2,17 +2,25 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Download, Gauge } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Gauge, Globe } from "lucide-react";
 import { useAdminStore } from "@/lib/adminStore";
 import { AdminCard, AdminNotice, EmptyState, LoadingButton } from "@/components/dashboard/admin/AdminPrimitives";
 
 export default function EventOverviewPage({ params }: { params: { eventId: string } }) {
   const { token } = useAdminStore();
   const [metrics, setMetrics] = useState<any>(null);
+  const [event, setEvent] = useState<any>(null);
+  const [regBusy, setRegBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [regUrl, setRegUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  const jsonHeaders = useMemo(
+    () => ({ "Content-Type": "application/json", Authorization: `Bearer ${token}` }),
+    [token]
+  );
 
   const loadMetrics = async () => {
     if (!token) return;
@@ -24,9 +32,47 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
     else setError(data.error || "Could not load event metrics");
   };
 
+  const loadEvent = async () => {
+    if (!token) return;
+    const response = await fetch(`/api/stempass/events/${params.eventId}`, { headers });
+    const data = await response.json();
+    if (response.ok) setEvent(data.event);
+  };
+
+  const toggleRegistration = async () => {
+    if (!event) return;
+    setRegBusy(true);
+    const nextOpen = !event.registrationSettings?.open;
+    const response = await fetch(`/api/stempass/events/${params.eventId}`, {
+      method: "PATCH",
+      headers: jsonHeaders,
+      body: JSON.stringify({ registrationSettings: { ...(event.registrationSettings || {}), open: nextOpen } }),
+    });
+    const data = await response.json();
+    setRegBusy(false);
+    if (response.ok) setEvent(data.event);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(regUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   useEffect(() => {
     loadMetrics();
+    loadEvent();
   }, [token, params.eventId]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setRegUrl(`${window.location.origin}/register/${params.eventId}`);
+    }
+  }, [params.eventId]);
 
   const exportAttendance = async () => {
     setExporting(true);
@@ -113,6 +159,36 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
           </div>
         </AdminCard>
       </section>
+
+      <AdminCard className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Globe size={18} className="text-brand" />
+            <div>
+              <h3 className="font-semibold text-slate-950">Public registration</h3>
+              <p className="mt-0.5 text-sm text-slate-500">Share a link for guests to self-register and receive their pass.</p>
+            </div>
+          </div>
+          <LoadingButton
+            loading={regBusy}
+            onClick={toggleRegistration}
+            disabled={!event}
+            className={event?.registrationSettings?.open ? "bg-red-50 text-red-600" : "bg-green-600 text-white"}
+          >
+            {event?.registrationSettings?.open ? "Close registration" : "Open registration"}
+          </LoadingButton>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-surface-subtle px-3 py-2.5">
+          <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${event?.registrationSettings?.open ? "bg-success-tint text-success" : "bg-slate-200 text-slate-600"}`}>
+            {event?.registrationSettings?.open ? "Open" : "Closed"}
+          </span>
+          <code className="min-w-0 flex-1 truncate text-sm text-slate-600">{regUrl || "..."}</code>
+          <button onClick={copyLink} className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      </AdminCard>
 
       <AdminCard className="p-4">
         <h3 className="font-semibold text-slate-950">Recent check-ins</h3>

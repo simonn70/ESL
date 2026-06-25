@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const eventId = searchParams.get("eventId");
   const type = searchParams.get("type") || "attendance";
+  const format = searchParams.get("format") || "csv";
   if (!eventId) return NextResponse.json({ error: "eventId is required" }, { status: 400 });
 
   let rows: Record<string, unknown>[] = [];
@@ -49,6 +50,10 @@ export async function GET(request: NextRequest) {
       seatLabel: attendee.seatLabel,
       checkedInAt: attendee.checkedInAt || "",
     }));
+  }
+
+  if (format === "json") {
+    return NextResponse.json({ type, rows });
   }
 
   return new NextResponse(toCsv(rows), {

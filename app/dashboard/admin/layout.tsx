@@ -17,6 +17,10 @@ const pageMeta: Record<string, { title: string; subtitle: string }> = {
     title: 'Create a new event.',
     subtitle: 'Set the essentials, schedule and capacity, then review before you publish.',
   },
+  '/dashboard/admin/admins': {
+    title: 'Admins and roles.',
+    subtitle: 'Invite teammates, set who can manage events, scan, assign seats, and view reports.',
+  },
   '/dashboard/admin/settings': {
     title: 'Configure the workspace.',
     subtitle: 'Set venue defaults, check-in policies, QR behavior, notifications, branding, and admin preferences.',
