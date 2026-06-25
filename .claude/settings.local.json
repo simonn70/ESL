@@ -22,7 +22,10 @@
       "Bash(xargs wc -l)",
       "Bash(grep -rnoE \".{0,18}#\\(f8fafc|6f5df6|c9dcff|ffffff\\)\\\\b\" app/dashboard app/admin/login components/dashboard)",
       "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 3: unify design system on brand purple; centralize hex into semantic tokens *)",
-      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 4: IA rebuild *)"
+      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 4: IA rebuild *)",
+      "Bash(npm install *)",
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\('zxing/browser', p.dependencies['@zxing/browser']\\); console.log\\('zxing/library', p.dependencies['@zxing/library']\\);\")",
+      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 5: real camera QR check-in + attendee pass *)"
     ]
   }
 }
