@@ -181,7 +181,7 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
         {attendees.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-[#f8fafc]">
+              <thead className="bg-surface-subtle">
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="px-4 py-3 font-medium">Attendee</th>
                   <th className="px-4 py-3 font-medium">Company</th>

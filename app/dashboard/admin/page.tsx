@@ -132,7 +132,7 @@ export default function AdminOverviewPage() {
           <AdminCard className="p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Gauge size={18} className="text-[#2058c7]" />
+                <Gauge size={18} className="text-brand" />
                 <h3 className="font-semibold text-slate-950">Check-in progress</h3>
               </div>
               <Link href="/dashboard/admin/registration" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700">
@@ -146,7 +146,7 @@ export default function AdminOverviewPage() {
                 <span className="font-semibold text-slate-950">{checkInRate}%</span>
               </div>
               <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-[#2058c7]" style={{ width: `${Math.min(checkInRate, 100)}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(checkInRate, 100)}%` }} />
               </div>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -155,7 +155,7 @@ export default function AdminOverviewPage() {
                 ["No-shows", metrics?.noShows ?? 0],
                 ["Warnings", metrics?.queueWarnings?.length ?? 0],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-lg bg-[#f8fafc] px-3 py-3">
+                <div key={label} className="rounded-lg bg-surface-subtle px-3 py-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
                   <p className="mt-2 text-lg font-semibold text-slate-950">{value}</p>
                 </div>
@@ -166,7 +166,7 @@ export default function AdminOverviewPage() {
           <AdminCard className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity size={18} className="text-[#137a45]" />
+                <Activity size={18} className="text-success" />
                 <h3 className="font-semibold text-slate-950">Recent check-ins</h3>
               </div>
               <Link href="/dashboard/admin/attendees" className="text-sm font-semibold text-slate-700">View guests</Link>
@@ -178,7 +178,7 @@ export default function AdminOverviewPage() {
                     <p className="truncate text-sm font-semibold text-slate-950">{attendee.firstName} {attendee.lastName}</p>
                     <p className="mt-1 truncate text-xs text-slate-500">{attendee.company || "Guest"} / {attendee.seatLabel || "No seat"}</p>
                   </div>
-                  <span className="shrink-0 rounded-md bg-[#dff7ea] px-2 py-1 text-xs font-semibold text-[#137a45]">
+                  <span className="shrink-0 rounded-md bg-success-tint px-2 py-1 text-xs font-semibold text-success">
                     {attendee.checkedInAt ? new Date(attendee.checkedInAt).toLocaleTimeString() : "Now"}
                   </span>
                 </div>
@@ -194,7 +194,7 @@ export default function AdminOverviewPage() {
         <aside className="space-y-5">
           <AdminCard className="p-4">
             <div className="flex items-center gap-2">
-              <AlertTriangle size={18} className="text-[#b7791f]" />
+              <AlertTriangle size={18} className="text-warning" />
               <h3 className="font-semibold text-slate-950">Exceptions</h3>
             </div>
             <div className="mt-3 space-y-2">
@@ -217,7 +217,7 @@ export default function AdminOverviewPage() {
                 ["Open scanner", eventId ? `/dashboard/admin/events/${eventId}/registration` : "/dashboard/admin/events"],
                 ["Adjust seat map", eventId ? `/dashboard/admin/events/${eventId}/seats` : "/dashboard/admin/events"],
               ].map(([label, href]) => (
-                <Link key={label} href={href} className="flex items-center justify-between rounded-lg bg-[#f8fafc] px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
+                <Link key={label} href={href} className="flex items-center justify-between rounded-lg bg-surface-subtle px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
                   {label}
                   <ArrowRight size={14} />
                 </Link>

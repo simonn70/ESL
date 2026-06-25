@@ -89,7 +89,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
               ["Seats filled", metrics?.seatsFilled ?? 0],
               ["No-shows", metrics?.noShows ?? 0],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-[#f8fafc] p-3">
+              <div key={label} className="rounded-lg bg-surface-subtle p-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
                 <p className="mt-2 text-lg font-semibold text-slate-950">{value}</p>
               </div>
@@ -105,7 +105,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
               ["Open scanner", `/dashboard/admin/events/${params.eventId}/registration`],
               ["Manage seats", `/dashboard/admin/events/${params.eventId}/seats`],
             ].map(([label, href]) => (
-              <Link key={label} href={href} className="flex items-center justify-between rounded-lg bg-[#f8fafc] px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
+              <Link key={label} href={href} className="flex items-center justify-between rounded-lg bg-surface-subtle px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
                 {label}
                 <ArrowRight size={14} />
               </Link>

@@ -64,7 +64,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f5f8]">
+      <div className="flex min-h-screen items-center justify-center bg-surface">
         <div className="rounded-lg border border-slate-200 bg-white px-8 py-6 text-center shadow-sm">
           <p className="text-sm font-medium text-slate-700">Loading StemPass workspace...</p>
           <p className="mt-1 text-xs text-slate-500">Checking your admin session.</p>
@@ -78,7 +78,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
   const activeIndex = adminNavItems.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
 
   return (
-    <div className="min-h-screen bg-[#f3f5f8] text-slate-950">
+    <div className="min-h-screen bg-surface text-slate-950">
       <div className="grid min-h-screen lg:grid-cols-[264px_minmax(0,1fr)]">
         <aside className="hidden border-r border-slate-200 bg-white lg:block">
           <div className="flex h-screen flex-col px-4 py-4">
@@ -92,7 +92,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
               </div>
             </Link>
 
-            <div className="mt-6 rounded-lg border border-slate-200 bg-[#f8fafc] p-3">
+            <div className="mt-6 rounded-lg border border-slate-200 bg-surface-subtle p-3">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Workflow</p>
               <div className="mt-3 space-y-1">
                 {adminNavItems.map((item, index) => {
@@ -115,7 +115,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
                           active
                             ? 'bg-white text-slate-950'
                             : completed
-                            ? 'bg-[#dff7ea] text-[#137a45]'
+                            ? 'bg-success-tint text-success'
                             : 'bg-white text-slate-500'
                         }`}
                       >
@@ -138,7 +138,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
                   <Link
                     key={action.label}
                     href={action.href}
-                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f8fafc] hover:text-slate-950"
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-surface-subtle hover:text-slate-950"
                   >
                     <Icon size={16} />
                     {action.label}
@@ -150,7 +150,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
             <div className="mt-auto border-t border-slate-200 pt-4">
               <Link
                 href="/dashboard/admin/settings"
-                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#f8fafc]"
+                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-surface-subtle"
               >
                 <Settings size={16} />
                 Settings
@@ -170,7 +170,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
           <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div className="flex flex-col gap-3 px-4 py-3 md:px-6 xl:px-8">
               <div className="flex items-center justify-between gap-4">
-                <label className="flex h-10 w-full max-w-xl items-center gap-2 rounded-lg border border-slate-200 bg-[#f8fafc] px-3 text-sm text-slate-500">
+                <label className="flex h-10 w-full max-w-xl items-center gap-2 rounded-lg border border-slate-200 bg-surface-subtle px-3 text-sm text-slate-500">
                   <Search size={16} />
                   <input
                     type="text"
@@ -184,7 +184,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
                     <Bell size={16} />
                   </button>
                   <div className="hidden items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:flex">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#e8f1ff] text-xs font-semibold text-[#2058c7]">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-tint text-xs font-semibold text-brand-600">
                       {admin?.name?.charAt(0)?.toUpperCase() || 'A'}
                     </div>
                     <div>
@@ -203,7 +203,7 @@ const AdminShell = ({ title, subtitle, children }: AdminShellProps) => {
                       key={item.href}
                       href={item.href}
                       className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
-                        active ? 'bg-slate-950 text-white' : 'bg-[#f8fafc] text-slate-700'
+                        active ? 'bg-slate-950 text-white' : 'bg-surface-subtle text-slate-700'
                       }`}
                     >
                       {index === 0 ? 'Overview' : item.label}

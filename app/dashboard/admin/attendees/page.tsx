@@ -206,7 +206,7 @@ export default function AttendeesPage() {
         {attendees.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
-              <thead className="bg-[#f8fafc]">
+              <thead className="bg-surface-subtle">
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="px-4 py-3 font-medium">Attendee</th>
                   <th className="px-4 py-3 font-medium">Company</th>
@@ -225,7 +225,7 @@ export default function AttendeesPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{attendee.company || "-"}</td>
                     <td className="px-4 py-3 text-slate-600">{attendee.eventId?.name || "-"}</td>
-                    <td className="px-4 py-3"><span className="rounded-md bg-[#e8f1ff] px-2 py-1 text-xs font-semibold text-[#2058c7]">{attendee.seatLabel || "Unassigned"}</span></td>
+                    <td className="px-4 py-3"><span className="rounded-md bg-info-tint px-2 py-1 text-xs font-semibold text-info">{attendee.seatLabel || "Unassigned"}</span></td>
                     <td className="px-4 py-3"><span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold capitalize text-slate-700">{attendee.status?.replace("_", " ")}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-2">

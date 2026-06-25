@@ -55,7 +55,41 @@ const config: Config = {
   			},
   			cream: '#F6F7FC',
   			brown: '#21213A',
-  			tan: '#E4E6F2'
+  			tan: '#E4E6F2',
+  			brand: {
+  				DEFAULT: '#7c6cf7',
+  				600: '#6f5df6',
+  				700: '#4c3ecf',
+  				200: '#b8b0ff',
+  				tint: '#f0edff'
+  			},
+  			surface: {
+  				DEFAULT: '#f3f5f8',
+  				subtle: '#f8fafc',
+  				faint: '#fbfbfe',
+  				page: '#eef0f8'
+  			},
+  			line: '#e3e5f1',
+  			success: {
+  				DEFAULT: '#137a45',
+  				tint: '#dff7ea'
+  			},
+  			warning: {
+  				DEFAULT: '#b7791f',
+  				strong: '#81530e',
+  				accent: '#f0b44d',
+  				tint: '#fff2df'
+  			},
+  			info: {
+  				DEFAULT: '#2058c7',
+  				400: '#5b7cff',
+  				tint: '#e8f1ff',
+  				wash: '#eef3ff',
+  				text: '#3154d4'
+  			},
+  			danger: {
+  				tint: '#fff1f1'
+  			}
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

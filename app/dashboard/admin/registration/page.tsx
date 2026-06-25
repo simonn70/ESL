@@ -106,7 +106,7 @@ export default function RegistrationPage() {
         </div>
 
         {result?.attendee ? (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-[#f8fafc] p-4">
+          <div className="mt-4 rounded-lg border border-slate-200 bg-surface-subtle p-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Attendee</p>
@@ -136,7 +136,7 @@ export default function RegistrationPage() {
               ["Pending", metrics?.pending ?? 0],
               ["Rate", `${metrics?.checkInRate ?? 0}%`],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-[#f8fafc] px-3 py-3">
+              <div key={label} className="rounded-lg bg-surface-subtle px-3 py-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
                 <p className="mt-2 font-semibold text-slate-950">{value}</p>
               </div>

@@ -36,10 +36,10 @@ const defaultLayout = (index: number): SeatLayout => ({
 
 const seatTone = (seat: Seat, selected: boolean) => {
   if (selected) return "border-slate-950 bg-slate-950 text-white shadow-[0_12px_24px_rgba(15,23,42,0.22)]";
-  if (seat.status === "assigned") return "border-[#6f5df6] bg-[#f0edff] text-[#4c3ecf]";
+  if (seat.status === "assigned") return "border-brand-600 bg-brand-tint text-brand-700";
   if (seat.status === "blocked") return "border-amber-300 bg-amber-50 text-amber-700";
-  if (seat.type === "vip") return "border-[#f0b44d] bg-[#fff2df] text-[#81530e]";
-  if (seat.type === "accessibility") return "border-[#5b7cff] bg-[#eef3ff] text-[#3154d4]";
+  if (seat.type === "vip") return "border-warning-accent bg-warning-tint text-warning-strong";
+  if (seat.type === "accessibility") return "border-info-400 bg-info-wash text-info-text";
   return "border-slate-200 bg-white text-slate-700";
 };
 
@@ -297,7 +297,7 @@ export default function SeatsPage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <Grid3X3 size={18} className="text-[#6f5df6]" />
+                <Grid3X3 size={18} className="text-brand-600" />
                 <h3 className="font-semibold text-slate-950">Interactive layout</h3>
               </div>
               <p className="mt-1 text-sm text-slate-500">Drag seats to reposition them. Select a seat to edit details or assign a guest.</p>
@@ -360,7 +360,7 @@ export default function SeatsPage() {
         <aside className="space-y-5">
           <section className="rounded-[20px] border border-slate-200 bg-white p-5">
             <div className="flex items-center gap-2">
-              <Move size={18} className="text-[#6f5df6]" />
+              <Move size={18} className="text-brand-600" />
               <h3 className="font-semibold text-slate-950">Seat inspector</h3>
             </div>
             {selectedSeat ? (
@@ -392,7 +392,7 @@ export default function SeatsPage() {
                 </LoadingButton>
               </div>
             ) : (
-              <p className="mt-4 rounded-2xl bg-[#fbfbfe] px-4 py-8 text-center text-sm text-slate-500">Select a seat on the map.</p>
+              <p className="mt-4 rounded-2xl bg-surface-faint px-4 py-8 text-center text-sm text-slate-500">Select a seat on the map.</p>
             )}
           </section>
 
@@ -412,10 +412,10 @@ export default function SeatsPage() {
             <div className="mt-4 space-y-2 text-sm">
               {[
                 ["Available", "bg-white border-slate-200"],
-                ["Assigned", "bg-[#f0edff] border-[#6f5df6]"],
+                ["Assigned", "bg-brand-tint border-brand-600"],
                 ["Blocked", "bg-amber-50 border-amber-300"],
-                ["VIP", "bg-[#fff2df] border-[#f0b44d]"],
-                ["Accessibility", "bg-[#eef3ff] border-[#5b7cff]"],
+                ["VIP", "bg-warning-tint border-warning-accent"],
+                ["Accessibility", "bg-info-wash border-info-400"],
               ].map(([label, swatch]) => (
                 <div key={label} className="flex items-center gap-3">
                   <span className={`h-5 w-8 rounded border ${swatch}`} />

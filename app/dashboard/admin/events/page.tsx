@@ -17,7 +17,7 @@ const emptyForm = {
 
 const statusTone: Record<string, string> = {
   draft: "bg-slate-100 text-slate-700 border-slate-200",
-  scheduled: "bg-[#e8f1ff] text-[#2058c7] border-[#c9dcff]",
+  scheduled: "bg-info-tint text-info border-info/25",
   live: "bg-green-50 text-green-700 border-green-200",
   closed: "bg-amber-50 text-amber-800 border-amber-200",
   archived: "bg-red-50 text-red-700 border-red-200",
@@ -209,7 +209,7 @@ export default function EventsPage() {
                 <div className="flex flex-wrap gap-2 lg:justify-end">
                   <Link href={`/dashboard/admin/events/${event._id}`} className="rounded-lg bg-slate-950 px-3 py-2 text-sm font-semibold text-white">Open workspace</Link>
                   <button onClick={() => edit(event)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700">Edit</button>
-                  {event.status === "draft" ? <LoadingButton loading={statusBusy === `${event._id}-scheduled`} onClick={() => setStatus(event._id, "scheduled")} className="bg-[#e8f1ff] text-[#2058c7]">Schedule</LoadingButton> : null}
+                  {event.status === "draft" ? <LoadingButton loading={statusBusy === `${event._id}-scheduled`} onClick={() => setStatus(event._id, "scheduled")} className="bg-info-tint text-info">Schedule</LoadingButton> : null}
                   {event.status === "scheduled" ? <LoadingButton loading={statusBusy === `${event._id}-live`} onClick={() => setStatus(event._id, "live")} className="bg-green-600 text-white"><CheckCircle2 size={15} />Go live</LoadingButton> : null}
                   {event.status === "live" ? <LoadingButton loading={statusBusy === `${event._id}-closed`} onClick={() => setStatus(event._id, "closed")} className="bg-amber-100 text-amber-800">Close</LoadingButton> : null}
                   {event.status !== "archived" ? <LoadingButton loading={statusBusy === `${event._id}-archived`} onClick={() => setStatus(event._id, "archived")} className="bg-red-50 text-red-600">Archive</LoadingButton> : null}

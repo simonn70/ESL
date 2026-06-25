@@ -98,7 +98,7 @@ export default function SettingsPage() {
           <h3 className="font-semibold text-slate-950">QR and check-in</h3>
           <p className="mt-1 text-sm text-slate-500">Controls how passes behave at the door.</p>
           <div className="mt-4 grid gap-3">
-            <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-[#f8fafc] px-3 py-3 text-sm font-medium text-slate-700">
+            <label className="flex items-center justify-between rounded-lg border border-slate-200 bg-surface-subtle px-3 py-3 text-sm font-medium text-slate-700">
               QR tokens expire
               <input type="checkbox" checked={Boolean(settings.qrExpiry?.enabled)} onChange={(e) => update(["qrExpiry", "enabled"], e.target.checked)} />
             </label>
@@ -140,7 +140,7 @@ export default function SettingsPage() {
               ["emailPasses", "Email passes"],
               ["duplicateScanAlerts", "Duplicate scan alerts"],
             ].map(([key, label]) => (
-              <label key={key} className="flex items-center justify-between rounded-lg border border-slate-200 bg-[#f8fafc] px-3 py-3 text-sm font-medium text-slate-700">
+              <label key={key} className="flex items-center justify-between rounded-lg border border-slate-200 bg-surface-subtle px-3 py-3 text-sm font-medium text-slate-700">
                 {label}
                 <input type="checkbox" checked={Boolean(settings.notificationRules?.[key])} onChange={(e) => update(["notificationRules", key], e.target.checked)} />
               </label>

@@ -71,7 +71,7 @@ export const EmptyState = ({
   description: string;
   action?: React.ReactNode;
 }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 bg-[#f8fafc] px-5 py-8 text-center">
+  <div className="rounded-lg border border-dashed border-slate-300 bg-surface-subtle px-5 py-8 text-center">
     <p className="font-semibold text-slate-950">{title}</p>
     <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{description}</p>
     {action ? <div className="mt-4 flex justify-center">{action}</div> : null}

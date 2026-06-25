@@ -55,12 +55,12 @@ const AdminLoginPage = () => {
       <div className="container-custom relative flex min-h-screen items-center py-10">
         <div className="grid w-full items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="rounded-[36px] border border-white/80 bg-[linear-gradient(145deg,#ffffff_0%,#f8f4ff_45%,#fff6ee_100%)] p-8 shadow-[0_24px_80px_rgba(85,89,124,0.1)] md:p-10">
-            <Link href="/" className="text-sm font-medium text-slate-500 transition-colors hover:text-[#6f5df6]">
+            <Link href="/" className="text-sm font-medium text-slate-500 transition-colors hover:text-brand-600">
               Back to StemPass
             </Link>
 
             <div className="mt-10 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7c6cf7] text-sm font-bold text-white shadow-[0_12px_30px_rgba(124,108,247,0.3)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-sm font-bold text-white shadow-[0_12px_30px_rgba(124,108,247,0.3)]">
                 SP
               </div>
               <div>
@@ -69,7 +69,7 @@ const AdminLoginPage = () => {
               </div>
             </div>
 
-            <div className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#ddd9ff] bg-[#f5f2ff] px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#6f5df6]">
+            <div className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#ddd9ff] bg-[#f5f2ff] px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-brand-600">
               <Sparkles size={14} />
               Dedicated admin login
             </div>
@@ -89,7 +89,7 @@ const AdminLoginPage = () => {
                   'Your session is verified before the dashboard loads.',
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-3">
-                    <div className="mt-1 flex h-9 w-9 items-center justify-center rounded-2xl bg-[#f0edff] text-[#6f5df6]">
+                    <div className="mt-1 flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-tint text-brand-600">
                       <ShieldCheck size={16} />
                     </div>
                     <p className="text-sm leading-6 text-slate-600">{item}</p>
@@ -106,7 +106,7 @@ const AdminLoginPage = () => {
             </div>
 
             {error ? (
-              <div className="mt-6 rounded-2xl bg-[#fff1f1] px-4 py-3 text-sm text-red-600">
+              <div className="mt-6 rounded-2xl bg-danger-tint px-4 py-3 text-sm text-red-600">
                 {error}
               </div>
             ) : null}
@@ -123,7 +123,7 @@ const AdminLoginPage = () => {
                     id="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full rounded-2xl border border-[#e3e5f1] bg-[#fbfbfe] py-3 pl-12 pr-4 text-slate-900 outline-none transition focus:border-[#b8b0ff] focus:bg-white"
+                    className="block w-full rounded-2xl border border-line bg-surface-faint py-3 pl-12 pr-4 text-slate-900 outline-none transition focus:border-brand-200 focus:bg-white"
                     placeholder="admin@stempass.io"
                     required
                   />
@@ -141,7 +141,7 @@ const AdminLoginPage = () => {
                     id="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="block w-full rounded-2xl border border-[#e3e5f1] bg-[#fbfbfe] py-3 pl-12 pr-12 text-slate-900 outline-none transition focus:border-[#b8b0ff] focus:bg-white"
+                    className="block w-full rounded-2xl border border-line bg-surface-faint py-3 pl-12 pr-12 text-slate-900 outline-none transition focus:border-brand-200 focus:bg-white"
                     placeholder="Enter your password"
                     required
                   />
@@ -162,7 +162,7 @@ const AdminLoginPage = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full rounded-2xl bg-[#7c6cf7] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#6f5df6] disabled:opacity-50"
+                className="w-full rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:opacity-50"
               >
                 {isLoading ? 'Signing in...' : 'Sign in to admin'}
               </button>
