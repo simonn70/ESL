@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"D:\\\\JOY'S-ESL-PLATFORM\" -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "Bash(ConvertTo-Csv -NoTypeInformation)",
+      "Bash(Out-String)",
+      "mcp__visualize__read_me",
+      "mcp__visualize__show_widget",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git -c user.name=\"redesign-baseline\" -c user.email=\"noreply@anthropic.com\" commit -q -m \"Baseline before StemPass redesign\")",
+      "Bash(grep -E \"^\\\\.env$\")"
+    ]
+  }
+}
