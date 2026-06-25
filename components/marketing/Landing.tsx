@@ -12,8 +12,8 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import ShopHeader from '@/components/shop/ShopHeader';
-import ShopFooter from '@/components/shop/ShopFooter';
+import SiteHeader from '@/components/marketing/SiteHeader';
+import SiteFooter from '@/components/marketing/SiteFooter';
 
 const features = [
   {
@@ -63,10 +63,10 @@ const streamCards = [
   },
 ];
 
-const HomePage = () => {
+const Landing = () => {
   return (
     <div className="min-h-screen text-slate-950">
-      <ShopHeader />
+      <SiteHeader />
 
       <main>
         <section className="relative overflow-hidden">
@@ -327,9 +327,9 @@ const HomePage = () => {
         </section>
       </main>
 
-      <ShopFooter />
+      <SiteFooter />
     </div>
   );
 };
 
-export default HomePage;
+export default Landing;

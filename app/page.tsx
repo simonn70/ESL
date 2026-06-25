@@ -1,8 +1,8 @@
-import HomePage from '@/components/shop/HomePage'
+import Landing from '@/components/marketing/Landing'
 import React from 'react'
 
 const page = () => {
-  return <HomePage />
+  return <Landing />
 }
 
 export default page

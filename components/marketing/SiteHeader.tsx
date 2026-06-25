@@ -12,7 +12,7 @@ const links = [
   { label: 'Contact', href: '#contact' },
 ];
 
-const ShopHeader = () => {
+const SiteHeader = () => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -38,11 +38,8 @@ const ShopHeader = () => {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
-            <Link href="/sign-in" className="rounded-full border border-[#e3e5f1] bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-[#d4d7ea] hover:bg-[#fbfbfe]">
-              Sign In
-            </Link>
             <Link href="/admin/login" className="inline-flex items-center gap-2 rounded-full bg-[#7c6cf7] px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6f5df6]">
-              Open Dashboard
+              Organizer login
               <ArrowRight size={16} />
             </Link>
           </div>
@@ -71,11 +68,8 @@ const ShopHeader = () => {
                   {link.label}
                 </Link>
               ))}
-              <Link href="/sign-in" className="rounded-full border border-[#e3e5f1] bg-white px-5 py-3 text-center text-sm font-semibold text-slate-700">
-                Sign In
-              </Link>
               <Link href="/admin/login" className="rounded-full bg-[#7c6cf7] px-5 py-3 text-center text-sm font-semibold text-white">
-                Open Dashboard
+                Organizer login
               </Link>
             </nav>
           </motion.div>
@@ -85,4 +79,4 @@ const ShopHeader = () => {
   );
 };
 
-export default ShopHeader;
+export default SiteHeader;

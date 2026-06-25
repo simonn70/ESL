@@ -10,7 +10,15 @@
       "Bash(git init *)",
       "Bash(git add *)",
       "Bash(git -c user.name=\"redesign-baseline\" -c user.email=\"noreply@anthropic.com\" commit -q -m \"Baseline before StemPass redesign\")",
-      "Bash(grep -E \"^\\\\.env$\")"
+      "Bash(grep -E \"^\\\\.env$\")",
+      "Bash(git rm *)",
+      "Bash(ls components/admin)",
+      "Bash(npx tsc *)",
+      "Bash(echo \"===TSC EXIT: $?===\")",
+      "Bash(mkdir -p components/marketing)",
+      "Bash(git mv *)",
+      "Bash(rmdir components/shop)",
+      "Bash(git -c user.name=redesign -c user.email=noreply@anthropic.com commit -q -m 'Phase 1-2: remove dead product layers; rename shop->marketing; purge mock data *)"
     ]
   }
 }

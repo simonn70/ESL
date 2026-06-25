@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Mail, MapPin, RadioTower } from 'lucide-react';
 
-const ShopFooter = () => {
+const SiteFooter = () => {
   return (
     <footer id="contact" className="mt-24">
       <div className="container-custom">
@@ -67,4 +67,4 @@ const ShopFooter = () => {
   );
 };
 
-export default ShopFooter;
+export default SiteFooter;
