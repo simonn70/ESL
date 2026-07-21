@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Privacy controls" panelDescription="Consent history, personal data export, and deletion-request workflows."/>}

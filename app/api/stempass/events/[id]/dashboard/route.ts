@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import StemPassAttendee from "@/app/api/model/stempassAttendee.model";
 import StemPassCheckInLog from "@/app/api/model/stempassCheckInLog.model";
 import StemPassEvent from "@/app/api/model/stempassEvent.model";
-import StemPassSeat from "@/app/api/model/stempassSeat.model";
+import StemPassTag from "@/app/api/model/stempassTag.model";
 import { verifyStemPassAdmin } from "@/lib/stempassAuth";
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   const auth = await verifyStemPassAdmin(request, { area: "events", action: "view" });
   if (auth.error) return auth.error;
 
-  const event = await StemPassEvent.findById(params.id).lean() as any;
+  const event = await StemPassEvent.findOne({ _id: params.id, organizationId: auth.admin.organizationId }).lean() as any;
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
 
   const [
@@ -17,29 +17,24 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     checkedIn,
     pending,
     noShows,
-    seatsFilled,
-    seatsAvailable,
+    tagsAssigned,
+    tagsAvailable,
     recentCheckIns,
-    seatSummary,
     timeline,
   ] = await Promise.all([
-    StemPassAttendee.countDocuments({ eventId: params.id }),
-    StemPassAttendee.countDocuments({ eventId: params.id, status: "checked_in" }),
-    StemPassAttendee.countDocuments({ eventId: params.id, status: { $in: ["registered", "pending"] } }),
-    StemPassAttendee.countDocuments({ eventId: params.id, status: "no_show" }),
-    StemPassSeat.countDocuments({ eventId: params.id, status: "assigned" }),
-    StemPassSeat.countDocuments({ eventId: params.id, status: "available" }),
-    StemPassAttendee.find({ eventId: params.id, status: "checked_in" })
+    StemPassAttendee.countDocuments({ organizationId: auth.admin.organizationId, eventId: params.id }),
+    StemPassAttendee.countDocuments({ organizationId: auth.admin.organizationId, eventId: params.id, status: "checked_in" }),
+    StemPassAttendee.countDocuments({ organizationId: auth.admin.organizationId, eventId: params.id, status: { $in: ["registered", "pending"] } }),
+    StemPassAttendee.countDocuments({ organizationId: auth.admin.organizationId, eventId: params.id, status: "no_show" }),
+    StemPassTag.countDocuments({ organizationId: auth.admin.organizationId, eventId: params.id, status: "assigned" }),
+    StemPassTag.countDocuments({ organizationId: auth.admin.organizationId, status: "available" }),
+    StemPassAttendee.find({ organizationId: auth.admin.organizationId, eventId: params.id, status: "checked_in" })
       .sort({ checkedInAt: -1 })
       .limit(8)
-      .select("firstName lastName company seatLabel checkedInAt")
+      .select("firstName lastName company tagCode checkedInAt")
       .lean(),
-    StemPassSeat.aggregate([
-      { $match: { eventId: event._id } },
-      { $group: { _id: { section: "$section", status: "$status" }, count: { $sum: 1 } } },
-    ]),
     StemPassCheckInLog.aggregate([
-      { $match: { eventId: event._id, status: "success" } },
+      { $match: { organizationId: event.organizationId, eventId: event._id, status: "success" } },
       {
         $group: {
           _id: { $dateToString: { format: "%H:00", date: "$createdAt" } },
@@ -53,7 +48,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   const checkInRate = totalAttendees ? Math.round((checkedIn / totalAttendees) * 100) : 0;
   const readinessInputs = [
     event.status === "scheduled" || event.status === "live",
-    seatsAvailable + seatsFilled >= Math.min(Number(event.capacity || 0), totalAttendees || Number(event.capacity || 0)),
+    tagsAssigned + tagsAvailable >= totalAttendees,
     totalAttendees > 0,
     event.checkInStartTime && event.checkInEndTime,
   ];
@@ -63,7 +58,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
   const queueWarnings = [
     checkedIn > 0 && checkInRate < 35 ? "Check-in pace is below target" : "",
-    seatsAvailable < 10 && seatsFilled > 0 ? "Low available seat inventory" : "",
+    tagsAvailable < Math.max(1, pending) ? "Available tag inventory may not cover remaining attendees" : "",
   ].filter(Boolean);
 
   return NextResponse.json({
@@ -73,13 +68,12 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       checkedIn,
       pending,
       noShows,
-      seatsFilled,
-      seatsAvailable,
+      tagsAssigned,
+      tagsAvailable,
       checkInRate,
       recentCheckIns,
       queueWarnings,
       eventReadinessScore,
-      seatOccupancySummary: seatSummary,
       checkInTimeline: timeline.map((item) => ({ label: item._id, count: item.count })),
     },
   });

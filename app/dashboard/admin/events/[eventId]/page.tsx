@@ -92,7 +92,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
     ["Guests", metrics?.totalAttendees ?? 0],
     ["Checked in", metrics?.checkedIn ?? 0],
     ["Pending", metrics?.pending ?? 0],
-    ["Seats open", metrics?.seatsAvailable ?? 0],
+    ["Tags available", metrics?.tagsAvailable ?? 0],
   ];
 
   return (
@@ -132,7 +132,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {[
               ["Readiness", `${metrics?.eventReadinessScore ?? 0}%`],
-              ["Seats filled", metrics?.seatsFilled ?? 0],
+              ["Tags assigned", metrics?.tagsAssigned ?? 0],
               ["No-shows", metrics?.noShows ?? 0],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg bg-surface-subtle p-3">
@@ -149,7 +149,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
             {[
               ["Manage attendees", `/dashboard/admin/events/${params.eventId}/attendees`],
               ["Open scanner", `/dashboard/admin/events/${params.eventId}/registration`],
-              ["Manage seats", `/dashboard/admin/events/${params.eventId}/seats`],
+              ["Manage tags", `/dashboard/admin/events/${params.eventId}/tags`],
             ].map(([label, href]) => (
               <Link key={label} href={href} className="flex items-center justify-between rounded-lg bg-surface-subtle px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
                 {label}
@@ -197,7 +197,7 @@ export default function EventOverviewPage({ params }: { params: { eventId: strin
             <div key={attendee._id} className="flex items-center justify-between gap-4 py-3">
               <div>
                 <p className="text-sm font-semibold text-slate-950">{attendee.firstName} {attendee.lastName}</p>
-                <p className="mt-1 text-xs text-slate-500">{attendee.company || "Guest"} / {attendee.seatLabel || "No seat"}</p>
+                <p className="mt-1 text-xs text-slate-500">{attendee.company || "Guest"} / {attendee.tagCode || "No tag"}</p>
               </div>
               <span className="rounded-md bg-green-50 px-2 py-1 text-xs font-semibold text-green-700">
                 {attendee.checkedInAt ? new Date(attendee.checkedInAt).toLocaleTimeString() : "Now"}

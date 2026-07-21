@@ -2,6 +2,7 @@ import { Schema, models, model } from "mongoose";
 
 const SettingsSchema = new Schema(
   {
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, unique: true },
     venueDefaults: {
       venueName: { type: String, default: "" },
       defaultCapacity: { type: Number, default: 100 },
@@ -20,10 +21,14 @@ const SettingsSchema = new Schema(
       earlyCheckInMinutes: { type: Number, default: 120 },
       lateCheckInMinutes: { type: Number, default: 240 },
     },
-    seatAssignmentMode: {
-      type: String,
-      enum: ["manual", "auto", "hybrid"],
-      default: "hybrid",
+    tagIntegration: {
+      baseUrl: { type: String, default: "https://cloud.minewesl.com/apis" },
+      username: { type: String, default: "" },
+      password: { type: String, default: "" },
+      storeId: { type: String, default: "" },
+      templateIdA: { type: String, default: "" },
+      templateIdB: { type: String, default: "" },
+      enabled: { type: Boolean, default: false },
     },
     branding: {
       brandName: { type: String, default: "StemPass" },

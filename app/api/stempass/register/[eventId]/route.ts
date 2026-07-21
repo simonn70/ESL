@@ -39,18 +39,19 @@ export async function POST(request: NextRequest, { params }: { params: { eventId
   const firstName = String(body.firstName || "").trim();
   const lastName = String(body.lastName || "").trim();
   const email = String(body.email || "").toLowerCase().trim();
+  const team = String(body.team || "").trim();
 
-  if (!firstName || !lastName || !email) {
-    return NextResponse.json({ error: "First name, last name, and email are required" }, { status: 400 });
+  if (!firstName || !lastName || !email || !team) {
+    return NextResponse.json({ error: "First name, last name, email, and team are required" }, { status: 400 });
   }
 
-  const duplicate = await StemPassAttendee.findOne({ eventId: params.eventId, email });
+  const duplicate = await StemPassAttendee.findOne({ organizationId: event.organizationId, eventId: params.eventId, email });
   if (duplicate) {
     return NextResponse.json({ error: "This email is already registered for this event" }, { status: 409 });
   }
 
   // Respect capacity for self-registration.
-  const count = await StemPassAttendee.countDocuments({ eventId: params.eventId, status: { $ne: "cancelled" } });
+  const count = await StemPassAttendee.countDocuments({ organizationId: event.organizationId, eventId: params.eventId, status: { $ne: "cancelled" } });
   if (event.capacity && count >= event.capacity) {
     return NextResponse.json({ error: "This event is at capacity" }, { status: 409 });
   }
@@ -60,18 +61,21 @@ export async function POST(request: NextRequest, { params }: { params: { eventId
   const expiresAt = event.qrSettings?.expiresAt ? new Date(event.qrSettings.expiresAt) : null;
 
   const attendee = await StemPassAttendee.create({
+    organizationId: event.organizationId,
     eventId: params.eventId,
     firstName,
     lastName,
     email,
     phone: body.phone || "",
     company: body.company || "",
+    team,
     role: "guest",
     status: "registered",
     qrTokenHash: tokenHash,
   });
 
   await StemPassRegistrationToken.create({
+    organizationId: event.organizationId,
     eventId: params.eventId,
     attendeeId: attendee._id,
     tokenHash,

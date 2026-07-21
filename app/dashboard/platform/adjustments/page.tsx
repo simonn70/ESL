@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Credits and adjustments" panelDescription="Financial corrections are appended and audited; usage records are never deleted."/>}

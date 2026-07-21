@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   if (auth.error) return auth.error;
 
   const { status } = await request.json();
-  const event = await StemPassEvent.findById(params.id);
+  const event = await StemPassEvent.findOne({ _id: params.id, organizationId: auth.admin.organizationId });
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
 
   if (!allowedTransitions[event.status]?.includes(status)) {

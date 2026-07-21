@@ -112,16 +112,9 @@ export default function SettingsPage() {
         </AdminCard>
 
         <AdminCard className="p-4">
-          <h3 className="font-semibold text-slate-950">Seats and branding</h3>
-          <p className="mt-1 text-sm text-slate-500">Set how seats are assigned and how the workspace identifies itself.</p>
+          <h3 className="font-semibold text-slate-950">Branding</h3>
+          <p className="mt-1 text-sm text-slate-500">Control how the workspace identifies itself.</p>
           <div className="mt-4 grid gap-3">
-            <FieldLabel label="Seat assignment mode">
-              <select value={settings.seatAssignmentMode || "hybrid"} onChange={(e) => update(["seatAssignmentMode"], e.target.value)} className={inputClass}>
-                <option value="manual">Manual</option>
-                <option value="auto">Auto</option>
-                <option value="hybrid">Hybrid</option>
-              </select>
-            </FieldLabel>
             <FieldLabel label="Brand name">
               <input value={settings.branding?.brandName || "StemPass"} onChange={(e) => update(["branding", "brandName"], e.target.value)} className={inputClass} />
             </FieldLabel>

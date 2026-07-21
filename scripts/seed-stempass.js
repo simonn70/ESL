@@ -2,15 +2,13 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 
-const MONGODB_URL =
-  process.env.MONGODB_URL ||
-  "mongodb+srv://simonadjei70:kanasset@cluster0.zn12f.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+const MONGODB_URL = process.env.MONGODB_URL;
 
 const permissions = {
   events: { view: true, create: true, edit: true, delete: true },
   attendees: { view: true, create: true, edit: true, import: true },
   registration: { scan: true, manage: true },
-  seats: { view: true, assign: true, manage: true },
+  tags: { view: true, assign: true, manage: true, sync: true },
   reports: { view: true, export: true },
   settings: { view: true, edit: true },
   admins: { manage: true },
@@ -30,21 +28,23 @@ const Admin = mongoose.models.Admin || mongoose.model("Admin", new mongoose.Sche
 
 const Event = mongoose.models.StemPassEvent || mongoose.model("StemPassEvent", new mongoose.Schema({}, { strict: false, timestamps: true }));
 const Attendee = mongoose.models.StemPassAttendee || mongoose.model("StemPassAttendee", new mongoose.Schema({}, { strict: false, timestamps: true }));
-const SeatMap = mongoose.models.StemPassSeatMap || mongoose.model("StemPassSeatMap", new mongoose.Schema({}, { strict: false, timestamps: true }));
-const Seat = mongoose.models.StemPassSeat || mongoose.model("StemPassSeat", new mongoose.Schema({}, { strict: false, timestamps: true }));
+const Tag = mongoose.models.StemPassTag || mongoose.model("StemPassTag", new mongoose.Schema({}, { strict: false, timestamps: true }));
 const Token = mongoose.models.StemPassRegistrationToken || mongoose.model("StemPassRegistrationToken", new mongoose.Schema({}, { strict: false, timestamps: true }));
 const Log = mongoose.models.StemPassCheckInLog || mongoose.model("StemPassCheckInLog", new mongoose.Schema({}, { strict: false, timestamps: { createdAt: true, updatedAt: false } }));
 const Settings = mongoose.models.StemPassSettings || mongoose.model("StemPassSettings", new mongoose.Schema({}, { strict: false, timestamps: true }));
 
 async function main() {
-  await mongoose.connect(MONGODB_URL, { dbName: "testing-mentee" });
+  if (!MONGODB_URL) throw new Error("MONGODB_URL is required");
+  await mongoose.connect(MONGODB_URL, { dbName: process.env.MONGODB_DB_NAME || "stempass" });
 
-  const password = "StemPass2026!";
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  const adminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
+  if (!password || !adminEmail) throw new Error("BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required");
   const admin = await Admin.findOneAndUpdate(
-    { email: "admin@stempass.io" },
+    { email: adminEmail },
     {
       name: "StemPass Super Admin",
-      email: "admin@stempass.io",
+      email: adminEmail,
       password: await bcrypt.hash(password, 12),
       role: "super_admin",
       isActive: true,
@@ -58,7 +58,7 @@ async function main() {
     notificationRules: { inAppAlerts: true, emailPasses: false, duplicateScanAlerts: true },
     qrExpiry: { enabled: false, hours: 72 },
     checkInPolicies: { allowScheduledCheckIn: true, earlyCheckInMinutes: 120, lateCheckInMinutes: 240 },
-    seatAssignmentMode: "hybrid",
+    tagIntegration: { baseUrl: "https://cloud.minewesl.com/apis", username: "", password: "", storeId: "", templateIdA: "", templateIdB: "", enabled: false },
     branding: { brandName: "StemPass", primaryColor: "#6f5df6" },
     integrations: {},
   }, { upsert: true, new: true });
@@ -99,26 +99,14 @@ async function main() {
     { upsert: true, new: true }
   );
 
-  const seatMap = await SeatMap.findOneAndUpdate(
-    { eventId: event._id },
-    { eventId: event._id, name: "Launch Hall Map", venue: event.venue, sections: [{ name: "A" }, { name: "B" }, { name: "VIP" }], totalSeats: 0 },
-    { upsert: true, new: true }
-  );
-  await Event.findByIdAndUpdate(event._id, { seatMapId: seatMap._id });
-
-  for (const section of ["A", "B", "VIP"]) {
-    for (const row of ["A", "B", "C"]) {
-      for (let number = 1; number <= 8; number += 1) {
-        const label = `${section}-${row}${number}`;
-        await Seat.findOneAndUpdate(
-          { eventId: event._id, label },
-          { eventId: event._id, seatMapId: seatMap._id, section, row, number, label, type: section === "VIP" ? "vip" : "standard", status: "available", attendeeId: null },
-          { upsert: true, new: true }
-        );
-      }
-    }
+  for (let number = 1; number <= 36; number += 1) {
+    const code = `TAG-${String(number).padStart(3, "0")}`;
+    await Tag.findOneAndUpdate(
+      { code },
+      { code, label: `Electronic tag ${number}`, externalId: code, status: "available", eventId: null, attendeeId: null, syncStatus: "not_synced" },
+      { upsert: true, new: true }
+    );
   }
-  await SeatMap.findByIdAndUpdate(seatMap._id, { totalSeats: await Seat.countDocuments({ eventId: event._id }) });
 
   const demoPeople = [
     ["Ama", "Kwarteng", "ama@northaxis.test", "North Axis Media", "vip"],
@@ -147,7 +135,7 @@ async function main() {
   }
 
   console.log("StemPass seed complete.");
-  console.log("Admin login: admin@stempass.io / StemPass2026!");
+  console.log(`Admin login ready for ${adminEmail}.`);
   await mongoose.disconnect();
 }
 

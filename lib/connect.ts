@@ -2,9 +2,6 @@
 
 import mongoose from "mongoose";
 
-// Use environment variable or fallback to hardcoded value
-const MONGODB_URL = process.env.MONGODB_URL || "mongodb+srv://simonadjei70:kanasset@cluster0.zn12f.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
-
 let isConnected = false; // Track connection status
 
 export const connectToDB = async () => {
@@ -14,13 +11,14 @@ export const connectToDB = async () => {
     return;
   }
 
-  if (!MONGODB_URL) {
+  const mongoUrl = process.env.MONGODB_URL;
+  if (!mongoUrl) {
     throw new Error("MONGODB_URL is missing");
   }
 
   try {
-    const connection = await mongoose.connect(MONGODB_URL, {
-      dbName: "testing-mentee",
+    const connection = await mongoose.connect(mongoUrl, {
+      dbName: process.env.MONGODB_DB_NAME || "stempass",
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,

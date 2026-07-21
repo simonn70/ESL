@@ -6,6 +6,7 @@ const AdminSchema = new Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization", default: null, index: true },
     role: {
       type: String,
       enum: ["super_admin", "admin"],

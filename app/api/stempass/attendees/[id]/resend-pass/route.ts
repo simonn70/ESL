@@ -7,10 +7,11 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   const auth = await verifyStemPassAdmin(request, { area: "attendees", action: "edit" });
   if (auth.error) return auth.error;
 
-  const attendee = await StemPassAttendee.findById(params.id);
+  const attendee = await StemPassAttendee.findOne({ _id: params.id, organizationId: auth.admin.organizationId });
   if (!attendee) return NextResponse.json({ error: "Attendee not found" }, { status: 404 });
 
   const notification = await StemPassNotification.create({
+    organizationId: auth.admin.organizationId,
     eventId: attendee.eventId,
     attendeeId: attendee._id,
     type: "pass_resend",

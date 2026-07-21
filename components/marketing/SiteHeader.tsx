@@ -38,8 +38,9 @@ const SiteHeader = () => {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
-            <Link href="/admin/login" className="inline-flex items-center gap-2 rounded-full bg-[#7c6cf7] px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6f5df6]">
-              Organizer login
+            <Link href="/admin/login" className="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-950">Sign in</Link>
+            <Link href="/signup" className="inline-flex items-center gap-2 rounded-full bg-[#7c6cf7] px-5 py-3 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#6f5df6]">
+              Start free
               <ArrowRight size={16} />
             </Link>
           </div>
@@ -68,9 +69,8 @@ const SiteHeader = () => {
                   {link.label}
                 </Link>
               ))}
-              <Link href="/admin/login" className="rounded-full bg-[#7c6cf7] px-5 py-3 text-center text-sm font-semibold text-white">
-                Organizer login
-              </Link>
+              <Link href="/admin/login" className="rounded-full border border-slate-200 px-5 py-3 text-center text-sm font-semibold text-slate-700">Sign in</Link>
+              <Link href="/signup" className="rounded-full bg-[#7c6cf7] px-5 py-3 text-center text-sm font-semibold text-white">Start free</Link>
             </nav>
           </motion.div>
         )}

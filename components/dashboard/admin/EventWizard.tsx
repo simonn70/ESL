@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarPlus, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarPlus, Check, ImagePlus, Trash2 } from "lucide-react";
 import { useAdminStore } from "@/lib/adminStore";
 import {
   AdminCard,
@@ -23,6 +23,11 @@ export type EventFormValues = {
   capacity: number;
   checkInStartTime: string;
   checkInEndTime: string;
+  tagContent: {
+    outline: { summary: string; programme: string; highlights: string; additionalNotes: string };
+    instructions: { arrival: string; checkIn: string; navigation: string; supportContact: string };
+    sponsorImages: string[];
+  };
 };
 
 export const emptyEventForm: EventFormValues = {
@@ -34,11 +39,17 @@ export const emptyEventForm: EventFormValues = {
   capacity: 100,
   checkInStartTime: "",
   checkInEndTime: "",
+  tagContent: {
+    outline: { summary: "", programme: "", highlights: "", additionalNotes: "" },
+    instructions: { arrival: "", checkIn: "", navigation: "", supportContact: "" },
+    sponsorImages: [],
+  },
 };
 
 const steps = [
   { title: "Details", caption: "Name & venue" },
   { title: "Schedule", caption: "Dates & capacity" },
+  { title: "Tag content", caption: "Outline & instructions" },
   { title: "Review", caption: "Confirm & save" },
 ];
 
@@ -59,12 +70,74 @@ export default function EventWizard({
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const headers = useMemo(
     () => ({ "Content-Type": "application/json", Authorization: `Bearer ${token}` }),
     [token]
   );
 
   const update = (patch: Partial<EventFormValues>) => setForm((current) => ({ ...current, ...patch }));
+  const updateTagContent = (section: "outline" | "instructions", key: string, value: string) =>
+    setForm((current) => ({
+      ...current,
+      tagContent: {
+        ...current.tagContent,
+        [section]: { ...current.tagContent[section], [key]: value },
+      },
+    }));
+
+  const addSponsorImages = async (files: FileList | null) => {
+    if (!files) return;
+    const selected = Array.from(files).slice(0, 6 - form.tagContent.sponsorImages.length);
+    setUploadingImages(true);
+    setError("");
+    try {
+      const paths: string[] = [];
+      for (const file of selected) {
+        const body = new FormData();
+        body.append("file", file);
+        const response = await fetch("/api/stempass/tags/images", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body,
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Could not upload ${file.name}`);
+        paths.push(result.path);
+      }
+      setForm((current) => ({
+        ...current,
+        tagContent: {
+          ...current.tagContent,
+          sponsorImages: [...current.tagContent.sponsorImages, ...paths].slice(0, 6),
+        },
+      }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Could not upload sponsor images");
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  const updateSponsorImage = (index: number, value: string) =>
+    setForm((current) => ({
+      ...current,
+      tagContent: {
+        ...current.tagContent,
+        sponsorImages: current.tagContent.sponsorImages.map((source, itemIndex) =>
+          itemIndex === index ? value : source
+        ),
+      },
+    }));
+
+  const removeSponsorImage = (index: number) =>
+    setForm((current) => ({
+      ...current,
+      tagContent: {
+        ...current.tagContent,
+        sponsorImages: current.tagContent.sponsorImages.filter((_, itemIndex) => itemIndex !== index),
+      },
+    }));
 
   const validateStep = (index: number): string => {
     if (index === 0) {
@@ -265,6 +338,56 @@ export default function EventWizard({
         ) : null}
 
         {step === 2 ? (
+          <div className="space-y-5">
+            <div>
+              <h3 className="font-semibold text-slate-950">Event outline shown on tags</h3>
+              <p className="mt-1 text-sm text-slate-500">Shared by every attendee tag assigned to this event.</p>
+              <div className="mt-3 grid gap-3">
+                <FieldLabel label="Event summary"><textarea value={form.tagContent.outline.summary} onChange={(e) => updateTagContent("outline", "summary", e.target.value)} placeholder="Purpose, audience, and what attendees should expect." className={`${textareaClass} h-24`} /></FieldLabel>
+                <FieldLabel label="Programme / schedule"><textarea value={form.tagContent.outline.programme} onChange={(e) => updateTagContent("outline", "programme", e.target.value)} placeholder={"09:00 Opening\n10:00 Keynote\n12:00 Lunch"} className={`${textareaClass} h-28`} /></FieldLabel>
+                <FieldLabel label="Key highlights"><textarea value={form.tagContent.outline.highlights} onChange={(e) => updateTagContent("outline", "highlights", e.target.value)} placeholder="Important sessions, activities, speakers, or deadlines." className={`${textareaClass} h-24`} /></FieldLabel>
+                <FieldLabel label="Additional event notes"><textarea value={form.tagContent.outline.additionalNotes} onChange={(e) => updateTagContent("outline", "additionalNotes", e.target.value)} placeholder="Anything else the attendee should see." className={`${textareaClass} h-24`} /></FieldLabel>
+              </div>
+            </div>
+            <div className="border-t border-slate-200 pt-5">
+              <h3 className="font-semibold text-slate-950">Tag instructions</h3>
+              <p className="mt-1 text-sm text-slate-500">Operational guidance delivered with the event outline.</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <FieldLabel label="Arrival instructions"><textarea value={form.tagContent.instructions.arrival} onChange={(e) => updateTagContent("instructions", "arrival", e.target.value)} placeholder="Arrival time, entrance, parking, or transport." className={`${textareaClass} h-24`} /></FieldLabel>
+                <FieldLabel label="Check-in instructions"><textarea value={form.tagContent.instructions.checkIn} onChange={(e) => updateTagContent("instructions", "checkIn", e.target.value)} placeholder="Where and how attendees should check in." className={`${textareaClass} h-24`} /></FieldLabel>
+                <FieldLabel label="Venue navigation"><textarea value={form.tagContent.instructions.navigation} onChange={(e) => updateTagContent("instructions", "navigation", e.target.value)} placeholder="Room, floor, zone, or movement guidance." className={`${textareaClass} h-24`} /></FieldLabel>
+                <FieldLabel label="Support contact"><textarea value={form.tagContent.instructions.supportContact} onChange={(e) => updateTagContent("instructions", "supportContact", e.target.value)} placeholder="Help desk, coordinator, phone, or emergency guidance." className={`${textareaClass} h-24`} /></FieldLabel>
+              </div>
+            </div>
+            <div className="border-t border-slate-200 pt-5">
+              <h3 className="font-semibold text-slate-950">Sponsor images</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Add up to six publicly reachable image paths. They map in order to 75SPONSORS1–75SPONSORS6 on tag side B.
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {form.tagContent.sponsorImages.map((source, index) => (
+                  <div key={`${source.slice(-20)}-${index}`} className="relative overflow-hidden rounded-lg border border-slate-200 bg-white p-2">
+                    {source ? <img src={source.startsWith("/files/") ? `https://cloud.minewesl.com${source}` : source} alt={`Sponsor ${index + 1}`} className="h-20 w-full object-contain" /> : <div className="flex h-20 items-center justify-center text-xs text-slate-400">No image path</div>}
+                    <input value={source} onChange={(event) => updateSponsorImage(index, event.target.value)} placeholder="https://example.com/logo.png" className={`${inputClass} mt-2 text-xs`} />
+                    <button type="button" onClick={() => removeSponsorImage(index)} aria-label={`Remove sponsor ${index + 1}`} className="absolute right-1.5 top-1.5 rounded-md bg-white/90 p-1.5 text-red-600 shadow">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+                {form.tagContent.sponsorImages.length < 6 ? (
+                  <label className={`flex h-[146px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-surface-subtle text-center text-sm font-medium text-slate-600 hover:border-slate-400 ${uploadingImages ? "pointer-events-none opacity-60" : ""}`}>
+                    <ImagePlus size={22} className="mb-2" />
+                    {uploadingImages ? "Uploading to Minew…" : "Upload images"}
+                    <span className="mt-1 text-xs font-normal text-slate-500">PNG, JPG or WebP · 5 MB max</span>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" onChange={(event) => { void addSponsorImages(event.target.files); event.target.value = ""; }} />
+                  </label>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {step === 3 ? (
           <div className="space-y-3">
             <h3 className="text-base font-semibold text-slate-950">Review before saving</h3>
             <dl className="divide-y divide-slate-100 rounded-lg border border-slate-200">

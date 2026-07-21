@@ -2,6 +2,7 @@ import { Schema, models, model } from "mongoose";
 
 const CheckInLogSchema = new Schema(
   {
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
     eventId: { type: Schema.Types.ObjectId, ref: "StemPassEvent", default: null, index: true },
     attendeeId: { type: Schema.Types.ObjectId, ref: "StemPassAttendee", default: null },
     qrTokenHash: { type: String, default: "" },

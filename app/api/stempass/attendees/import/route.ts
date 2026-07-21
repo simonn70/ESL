@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "eventId and csv are required" }, { status: 400 });
   }
 
-  const event = await StemPassEvent.findById(eventId);
+  const event = await StemPassEvent.findOne({ _id: eventId, organizationId: auth.admin.organizationId });
   if (!event) return NextResponse.json({ error: "Event not found" }, { status: 404 });
 
   const lines = String(csv).split(/\r?\n/).filter(Boolean);
@@ -34,13 +34,14 @@ export async function POST(request: NextRequest) {
     const email = (row.email || "").toLowerCase().trim();
     const firstName = row.firstname || row.first_name || row.first || "";
     const lastName = row.lastname || row.last_name || row.last || "";
+    const team = row.team || row.group || "";
 
-    if (!email || !firstName || !lastName) {
+    if (!email || !firstName || !lastName || !team) {
       skipped.push({ email, reason: "Missing required fields" });
       continue;
     }
 
-    const exists = await StemPassAttendee.findOne({ eventId, email });
+    const exists = await StemPassAttendee.findOne({ organizationId: auth.admin.organizationId, eventId, email });
     if (exists) {
       skipped.push({ email, reason: "Duplicate attendee" });
       continue;
@@ -49,18 +50,20 @@ export async function POST(request: NextRequest) {
     const token = generateQrToken();
     const tokenHash = hashQrToken(token);
     const attendee = await StemPassAttendee.create({
+      organizationId: auth.admin.organizationId,
       eventId,
       firstName,
       lastName,
       email,
       phone: row.phone || "",
       company: row.company || "",
+      team,
       role: row.role || "guest",
       status: "registered",
       qrTokenHash: tokenHash,
     });
 
-    await StemPassRegistrationToken.create({ eventId, attendeeId: attendee._id, tokenHash });
+    await StemPassRegistrationToken.create({ organizationId: auth.admin.organizationId, eventId, attendeeId: attendee._id, tokenHash });
     created.push({ attendee, qrToken: token });
   }
 

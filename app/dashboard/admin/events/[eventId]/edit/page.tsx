@@ -33,6 +33,21 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
         capacity: event.capacity ?? 100,
         checkInStartTime: toLocalInput(event.checkInStartTime),
         checkInEndTime: toLocalInput(event.checkInEndTime),
+        tagContent: {
+          outline: {
+            summary: event.tagContent?.outline?.summary || "",
+            programme: event.tagContent?.outline?.programme || "",
+            highlights: event.tagContent?.outline?.highlights || "",
+            additionalNotes: event.tagContent?.outline?.additionalNotes || "",
+          },
+          instructions: {
+            arrival: event.tagContent?.instructions?.arrival || "",
+            checkIn: event.tagContent?.instructions?.checkIn || "",
+            navigation: event.tagContent?.instructions?.navigation || "",
+            supportContact: event.tagContent?.instructions?.supportContact || "",
+          },
+          sponsorImages: event.tagContent?.sponsorImages || [],
+        },
       });
     };
     load();

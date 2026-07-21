@@ -2,7 +2,7 @@ export const stempassPermissions = {
   events: { view: true, create: true, edit: true, delete: true },
   attendees: { view: true, create: true, edit: true, import: true },
   registration: { scan: true, manage: true },
-  seats: { view: true, assign: true, manage: true },
+  tags: { view: true, assign: true, manage: true, sync: true },
   reports: { view: true, export: true },
   settings: { view: true, edit: true },
   admins: { manage: true },

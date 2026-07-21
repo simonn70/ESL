@@ -9,7 +9,7 @@ type Pass = {
     firstName: string;
     lastName: string;
     company: string;
-    seatLabel: string;
+    tagCode: string;
     status: string;
     checkedInAt: string | null;
   };
@@ -87,8 +87,8 @@ export default function PassPage({ params }: { params: { token: string } }) {
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-surface-subtle px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Seat</p>
-                  <p className="mt-1 text-lg font-semibold text-slate-950">{pass.attendee.seatLabel || "Unassigned"}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Electronic tag</p>
+                  <p className="mt-1 text-lg font-semibold text-slate-950">{pass.attendee.tagCode || "Unassigned"}</p>
                 </div>
                 <div className="rounded-xl bg-surface-subtle px-4 py-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Status</p>

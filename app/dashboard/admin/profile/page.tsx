@@ -1,0 +1,2 @@
+import StandardPage from "@/components/dashboard/StandardPage";
+export default function Page(){return <StandardPage panelTitle="Workspace identity" panelDescription="Organization name, slug, owner, billing email, currency, status, and data controls." routes={[{title:"Members",description:"Manage organization access and roles.",href:"/dashboard/admin/admins"},{title:"Billing",description:"Manage payment and invoice settings.",href:"/dashboard/admin/billing"},{title:"Settings",description:"Configure event and brand defaults.",href:"/dashboard/admin/settings"}]}/>}

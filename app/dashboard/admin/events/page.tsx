@@ -136,7 +136,7 @@ export default function EventsPage() {
             <div className="p-4">
               <EmptyState
                 title="No events yet"
-                description="Create your first event, then add guests, seats, and check-in rules."
+                description="Create your first event, then add guests, electronic tags, and check-in rules."
                 action={
                   <Link href="/dashboard/admin/events/new" className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white">
                     <CalendarPlus size={16} />

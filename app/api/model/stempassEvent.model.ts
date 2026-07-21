@@ -2,8 +2,31 @@ import { Schema, models, model } from "mongoose";
 
 const EventSchema = new Schema(
   {
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
     name: { type: String, required: true, trim: true },
     description: { type: String, default: "" },
+    tagContent: {
+      outline: {
+        summary: { type: String, default: "" },
+        programme: { type: String, default: "" },
+        highlights: { type: String, default: "" },
+        additionalNotes: { type: String, default: "" },
+      },
+      instructions: {
+        arrival: { type: String, default: "" },
+        checkIn: { type: String, default: "" },
+        navigation: { type: String, default: "" },
+        supportContact: { type: String, default: "" },
+      },
+      sponsorImages: {
+        type: [String],
+        default: [],
+        validate: {
+          validator: (images: string[]) => images.length <= 6,
+          message: "An event can have no more than six sponsor images",
+        },
+      },
+    },
     venue: { type: String, required: true, trim: true },
     startDateTime: { type: Date, required: true },
     endDateTime: { type: Date, required: true },
@@ -15,7 +38,6 @@ const EventSchema = new Schema(
     },
     checkInStartTime: { type: Date, default: null },
     checkInEndTime: { type: Date, default: null },
-    seatMapId: { type: Schema.Types.ObjectId, ref: "StemPassSeatMap", default: null },
     registrationSettings: { type: Schema.Types.Mixed, default: {} },
     qrSettings: { type: Schema.Types.Mixed, default: {} },
     branding: { type: Schema.Types.Mixed, default: {} },
@@ -25,7 +47,7 @@ const EventSchema = new Schema(
   { timestamps: true }
 );
 
-EventSchema.index({ status: 1, startDateTime: 1 });
+EventSchema.index({ organizationId: 1, status: 1, startDateTime: 1 });
 
 const StemPassEvent = models.StemPassEvent || model("StemPassEvent", EventSchema);
 

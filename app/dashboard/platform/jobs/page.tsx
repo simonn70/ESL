@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage metrics={[{label:"Pending",value:"—"},{label:"Processing",value:"—"},{label:"Completed",value:"—"},{label:"Failed",value:"—"}]} panelTitle="Outbox and worker jobs" panelDescription="Minew delivery and billing reporting retries are visible here."/>}

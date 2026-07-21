@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Armchair, BarChart3, ClipboardList, QrCode, Users } from "lucide-react";
+import { ArrowLeft, BarChart3, ClipboardList, QrCode, Radio, Users } from "lucide-react";
 import { useAdminStore } from "@/lib/adminStore";
 import { AdminCard, AdminNotice } from "@/components/dashboard/admin/AdminPrimitives";
 
@@ -44,7 +44,7 @@ export default function EventWorkspaceShell({
     { label: "Overview", href: `/dashboard/admin/events/${eventId}`, icon: ClipboardList },
     { label: "Attendees", href: `/dashboard/admin/events/${eventId}/attendees`, icon: Users },
     { label: "Check-in", href: `/dashboard/admin/events/${eventId}/registration`, icon: QrCode },
-    { label: "Seats", href: `/dashboard/admin/events/${eventId}/seats`, icon: Armchair },
+    { label: "Tags", href: `/dashboard/admin/events/${eventId}/tags`, icon: Radio },
     { label: "Reports", href: `/dashboard/admin/events/${eventId}/reports`, icon: BarChart3 },
   ];
 

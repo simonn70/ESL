@@ -1,15 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AlertTriangle, CheckCircle2, KeyRound, ShieldCheck, WifiOff, XCircle } from "lucide-react";
 import { useAdminStore } from "@/lib/adminStore";
 import { AdminCard, EmptyState, FieldLabel, LoadingButton, inputClass } from "@/components/dashboard/admin/AdminPrimitives";
-import QrScanner from "@/components/dashboard/admin/QrScanner";
+
+const QrScanner = dynamic(() => import("@/components/dashboard/admin/QrScanner"), {
+  ssr: false,
+  loading: () => <div className="grid min-h-72 place-items-center rounded-xl border border-slate-200 bg-slate-950 text-sm text-slate-300" role="status">Preparing camera scanner…</div>,
+});
 
 type ScanResult = {
   status: string;
   attendee?: any;
-  seatGuidance?: string;
+  tagGuidance?: string;
   error?: string;
 };
 
@@ -247,8 +252,8 @@ export default function EventRegistrationPage({ params }: { params: { eventId: s
             </div>
             {result.attendee && (isSuccess || isWarn) ? (
               <div className="mt-3 rounded-lg bg-white px-4 py-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Seat guidance</p>
-                <p className="mt-1 text-2xl font-semibold text-slate-950">{result.seatGuidance || result.attendee.seatLabel || "No seat assigned"}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Electronic tag</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-950">{result.tagGuidance || result.attendee.tagCode || "No tag assigned"}</p>
               </div>
             ) : null}
           </div>
@@ -301,7 +306,7 @@ export default function EventRegistrationPage({ params }: { params: { eventId: s
               ["Checked in", metrics?.checkedIn ?? 0],
               ["Pending", metrics?.pending ?? 0],
               ["Rate", `${metrics?.checkInRate ?? 0}%`],
-              ["Seats open", metrics?.seatsAvailable ?? 0],
+              ["Tags available", metrics?.tagsAvailable ?? 0],
             ].map(([label, value]) => (
               <div key={label} className="rounded-lg bg-surface-subtle px-3 py-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
@@ -317,7 +322,7 @@ export default function EventRegistrationPage({ params }: { params: { eventId: s
             {metrics?.recentCheckIns?.length ? metrics.recentCheckIns.map((attendee: any) => (
               <div key={attendee._id} className="py-3">
                 <p className="text-sm font-semibold text-slate-950">{attendee.firstName} {attendee.lastName}</p>
-                <p className="mt-1 text-xs text-slate-500">{attendee.seatLabel || "No seat"} / {attendee.checkedInAt ? new Date(attendee.checkedInAt).toLocaleTimeString() : ""}</p>
+                <p className="mt-1 text-xs text-slate-500">{attendee.tagCode || "No tag"} / {attendee.checkedInAt ? new Date(attendee.checkedInAt).toLocaleTimeString() : ""}</p>
               </div>
             )) : <EmptyState title="No scans yet" description="Validated attendees for this event will appear here." />}
           </div>

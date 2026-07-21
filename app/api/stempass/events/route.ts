@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const status = searchParams.get("status");
-  const query: Record<string, unknown> = {};
+  const query: Record<string, unknown> = { organizationId: auth.admin.organizationId };
   if (status) query.status = status;
 
   const events = await StemPassEvent.find(query).sort({ startDateTime: 1 }).lean();
@@ -35,10 +35,12 @@ export async function POST(request: NextRequest) {
   }
 
   const event = await StemPassEvent.create({
+    organizationId: auth.admin.organizationId,
     name,
     venue,
     capacity,
     description: body.description || "",
+    tagContent: body.tagContent || {},
     startDateTime,
     endDateTime,
     checkInStartTime: body.checkInStartTime ? new Date(body.checkInStartTime) : startDateTime,

@@ -1,0 +1,2 @@
+import StandardPage from "@/components/dashboard/StandardPage";
+export default function Page(){return <StandardPage metrics={[{label:"Pending delivery",value:"—"},{label:"Billable",value:"—"},{label:"Reported",value:"—"},{label:"Credited",value:"—"}]} panelTitle="Usage ledger" panelDescription="Each row represents one immutable priced tag-assignment event. Provider retries do not create additional usage."/>}

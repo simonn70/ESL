@@ -17,7 +17,7 @@ export default function RegisterPage({ params }: { params: { eventId: string } }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", company: "" });
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", company: "", team: "" });
 
   useEffect(() => {
     const load = async () => {
@@ -97,6 +97,7 @@ export default function RegisterPage({ params }: { params: { eventId: string } }
                   </div>
                   <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className={inputCls} />
                   <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} placeholder="Company (optional)" className={inputCls} />
+                  <input required value={form.team} onChange={(e) => setForm({ ...form, team: e.target.value })} placeholder="Team / group" className={inputCls} />
                   <button
                     type="submit"
                     disabled={submitting}

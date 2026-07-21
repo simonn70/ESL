@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage metrics={[{label:"Pending",value:"—"},{label:"Billable",value:"—"},{label:"Reported",value:"—"},{label:"Credited",value:"—"}]} panelTitle="Cross-organization usage ledger" panelDescription="Immutable usage created from successfully delivered tag assignments."/>}

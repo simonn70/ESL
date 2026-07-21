@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Personal information" panelDescription="Name, email, phone, company, and communication preferences."/>}

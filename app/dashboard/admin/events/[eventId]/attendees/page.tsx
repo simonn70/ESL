@@ -5,7 +5,7 @@ import { Search, Upload, UserPlus } from "lucide-react";
 import { useAdminStore } from "@/lib/adminStore";
 import { AdminCard, AdminNotice, EmptyState, FieldLabel, LoadingButton, inputClass, textareaClass } from "@/components/dashboard/admin/AdminPrimitives";
 
-const emptyForm = { firstName: "", lastName: "", email: "", phone: "", company: "", role: "guest" };
+const emptyForm = { firstName: "", lastName: "", email: "", phone: "", company: "", team: "", role: "guest" };
 
 export default function EventAttendeesPage({ params }: { params: { eventId: string } }) {
   const { token } = useAdminStore();
@@ -82,21 +82,6 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
     loadAttendees();
   };
 
-  const autoAssign = async (attendeeId: string) => {
-    clearFeedback();
-    setRowBusy(`${attendeeId}-seat`);
-    const response = await fetch("/api/stempass/seats/auto-assign", {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ attendeeId }),
-    });
-    const data = await response.json();
-    setRowBusy("");
-    if (!response.ok) setError(data.error || "Could not assign seat");
-    else setMessage(`Assigned seat ${data.seat.label}.`);
-    loadAttendees();
-  };
-
   const resendPass = async (attendeeId: string) => {
     clearFeedback();
     setRowBusy(`${attendeeId}-pass`);
@@ -149,6 +134,7 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
             <FieldLabel label="Email"><input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className={inputClass} /></FieldLabel>
             <FieldLabel label="Phone"><input value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={inputClass} /></FieldLabel>
             <FieldLabel label="Company"><input value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} className={inputClass} /></FieldLabel>
+            <FieldLabel label="Team / group"><input required value={form.team} onChange={(event) => setForm({ ...form, team: event.target.value })} className={inputClass} /></FieldLabel>
             <FieldLabel label="Role">
               <select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value })} className={inputClass}>
                 <option value="guest">Guest</option>
@@ -167,7 +153,7 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
             <Upload size={18} />
             <h3 className="font-semibold text-slate-950">Import list</h3>
           </div>
-          <p className="mt-2 text-sm text-slate-500">Headers: firstName,lastName,email,phone,company,role</p>
+          <p className="mt-2 text-sm text-slate-500">Headers: firstName,lastName,email,phone,company,team,role</p>
           <textarea value={csv} onChange={(event) => setCsv(event.target.value)} className={`${textareaClass} mt-3 h-40`} />
           <LoadingButton loading={importing} onClick={importCsv} disabled={!csv.trim()} className="mt-3 w-full bg-slate-950 text-white">Import CSV</LoadingButton>
         </AdminCard>
@@ -185,7 +171,8 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="px-4 py-3 font-medium">Attendee</th>
                   <th className="px-4 py-3 font-medium">Company</th>
-                  <th className="px-4 py-3 font-medium">Seat</th>
+                  <th className="px-4 py-3 font-medium">Team</th>
+                  <th className="px-4 py-3 font-medium">Electronic tag</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
@@ -198,11 +185,11 @@ export default function EventAttendeesPage({ params }: { params: { eventId: stri
                       <p className="text-xs text-slate-500">{attendee.email}</p>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{attendee.company || "-"}</td>
-                    <td className="px-4 py-3"><span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">{attendee.seatLabel || "Unassigned"}</span></td>
+                    <td className="px-4 py-3 text-slate-600">{attendee.team || "-"}</td>
+                    <td className="px-4 py-3"><span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">{attendee.tagCode || "Unassigned"}</span></td>
                     <td className="px-4 py-3"><span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold capitalize text-slate-700">{attendee.status?.replace("_", " ")}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-2">
-                        <LoadingButton loading={rowBusy === `${attendee._id}-seat`} onClick={() => autoAssign(attendee._id)} className="border border-slate-200 bg-white text-slate-700">Auto-seat</LoadingButton>
                         <LoadingButton loading={rowBusy === `${attendee._id}-pass`} onClick={() => resendPass(attendee._id)} className="border border-slate-200 bg-white text-slate-700">Resend</LoadingButton>
                       </div>
                     </td>

@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Invoice operations" panelDescription="Invoices, payment state, collection attempts, and reconciliation status."/>}

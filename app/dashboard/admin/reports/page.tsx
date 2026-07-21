@@ -1,0 +1,2 @@
+import StandardPage from "@/components/dashboard/StandardPage";
+export default function Page(){return <StandardPage panelTitle="Event reporting index" panelDescription="Select an event to open attendance, no-show, check-in timeline, and export pages." routes={[{title:"Event reports",description:"Choose an event and open its dedicated reports page.",href:"/dashboard/admin/events"},{title:"Usage reporting",description:"Review financial tag usage separately from event operations.",href:"/dashboard/admin/usage"}]}/>}

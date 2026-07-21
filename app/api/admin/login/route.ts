@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import Admin from "@/app/api/model/admin.model";
+import OrganizationMembership from "@/app/api/model/organizationMembership.model";
 import { connectToDB } from "@/lib/connect";
 import { stempassPermissions } from "@/lib/stempassPermissions";
+import { createAdminSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/stempassSessions";
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,17 +42,12 @@ export async function POST(request: NextRequest) {
 
     const adminPermissions = admin.permissions || stempassPermissions;
 
-    // Generate JWT token
-    const token = jwt.sign(
-      {
-        adminId: admin._id,
-        email: admin.email,
-        role: admin.role,
-        permissions: adminPermissions,
-      },
-      process.env.JWT_SECRET || "your-secret-key",
-      { expiresIn: "8h" }
-    );
+    const membership: any = await OrganizationMembership.findOne({ adminId: admin._id, status: "active" }).lean();
+    const organizationId = membership?.organizationId || admin.organizationId;
+    if (!organizationId) {
+      return NextResponse.json({ error: "Account has not been assigned to an organization" }, { status: 403 });
+    }
+    const sessionToken = await createAdminSession(admin._id.toString(), organizationId.toString());
 
     // Remove password from response
     const adminData = {
@@ -59,15 +55,19 @@ export async function POST(request: NextRequest) {
       name: admin.name,
       email: admin.email,
       role: admin.role,
+      organizationId,
+      membershipRole: membership?.role || "admin",
       permissions: adminPermissions,
       lastLogin: admin.lastLogin,
     };
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       message: "Login successful",
       admin: adminData,
-      token,
+      token: "cookie-session",
     });
+    response.cookies.set(SESSION_COOKIE, sessionToken, sessionCookieOptions);
+    return response;
 
   } catch (error) {
     console.error("Admin login error:", error);

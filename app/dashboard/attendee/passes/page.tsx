@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Event passes" panelDescription="QR passes remain separate pages so they can be opened and presented directly at check-in."/>}

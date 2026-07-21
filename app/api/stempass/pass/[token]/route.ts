@@ -35,7 +35,7 @@ export async function GET(_request: NextRequest, { params }: { params: { token: 
         firstName: (attendee as any).firstName,
         lastName: (attendee as any).lastName,
         company: (attendee as any).company || "",
-        seatLabel: (attendee as any).seatLabel || "",
+        tagCode: (attendee as any).tagCode || "",
         status: (attendee as any).status,
         checkedInAt: (attendee as any).checkedInAt || null,
       },

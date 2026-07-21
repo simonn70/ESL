@@ -8,7 +8,7 @@ import { AdminCard, AdminNotice, EmptyState, LoadingButton } from "@/components/
 const REPORTS = [
   { key: "attendance", label: "Attendance" },
   { key: "no-shows", label: "No-shows" },
-  { key: "seat-occupancy", label: "Seat occupancy" },
+  { key: "tag-assignments", label: "Tag assignments" },
   { key: "check-in-timeline", label: "Check-in timeline" },
 ];
 

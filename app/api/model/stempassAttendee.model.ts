@@ -2,12 +2,14 @@ import { Schema, models, model } from "mongoose";
 
 const AttendeeSchema = new Schema(
   {
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization", required: true, index: true },
     eventId: { type: Schema.Types.ObjectId, ref: "StemPassEvent", required: true, index: true },
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
     phone: { type: String, default: "" },
     company: { type: String, default: "" },
+    team: { type: String, default: "", trim: true },
     role: { type: String, default: "guest" },
     status: {
       type: String,
@@ -15,8 +17,8 @@ const AttendeeSchema = new Schema(
       default: "registered",
     },
     qrTokenHash: { type: String, required: true, index: true },
-    seatId: { type: Schema.Types.ObjectId, ref: "StemPassSeat", default: null },
-    seatLabel: { type: String, default: "" },
+    tagId: { type: Schema.Types.ObjectId, ref: "StemPassTag", default: null },
+    tagCode: { type: String, default: "" },
     checkedInAt: { type: Date, default: null },
     checkedInBy: { type: Schema.Types.ObjectId, ref: "Admin", default: null },
     metadata: { type: Schema.Types.Mixed, default: {} },
@@ -24,8 +26,8 @@ const AttendeeSchema = new Schema(
   { timestamps: true }
 );
 
-AttendeeSchema.index({ eventId: 1, email: 1 }, { unique: true });
-AttendeeSchema.index({ eventId: 1, status: 1 });
+AttendeeSchema.index({ organizationId: 1, eventId: 1, email: 1 }, { unique: true });
+AttendeeSchema.index({ organizationId: 1, eventId: 1, status: 1 });
 
 const StemPassAttendee =
   models.StemPassAttendee || model("StemPassAttendee", AttendeeSchema);

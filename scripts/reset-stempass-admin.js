@@ -16,15 +16,13 @@ if (fs.existsSync(envPath)) {
     });
 }
 
-const MONGODB_URL =
-  process.env.MONGODB_URL ||
-  "mongodb+srv://simonadjei70:kanasset@cluster0.zn12f.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+const MONGODB_URL = process.env.MONGODB_URL;
 
 const permissions = {
   events: { view: true, create: true, edit: true, delete: true },
   attendees: { view: true, create: true, edit: true, import: true },
   registration: { scan: true, manage: true },
-  seats: { view: true, assign: true, manage: true },
+  tags: { view: true, assign: true, manage: true, sync: true },
   reports: { view: true, export: true },
   settings: { view: true, edit: true },
   admins: { manage: true },
@@ -49,10 +47,12 @@ const Admin =
   );
 
 async function main() {
-  const email = "admin@stempass.io";
-  const password = "StemPass2026!";
+  if (!MONGODB_URL) throw new Error("MONGODB_URL is required");
+  const email = process.env.BOOTSTRAP_ADMIN_EMAIL;
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  if (!email || !password) throw new Error("BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD are required");
 
-  await mongoose.connect(MONGODB_URL, { dbName: "testing-mentee" });
+  await mongoose.connect(MONGODB_URL, { dbName: process.env.MONGODB_DB_NAME || "stempass" });
 
   const admin = await Admin.findOneAndUpdate(
     { email },
@@ -68,7 +68,7 @@ async function main() {
   );
 
   console.log(`Admin ready: ${admin.email}`);
-  console.log(`Password reset to: ${password}`);
+  console.log("Password reset successfully.");
   await mongoose.disconnect();
 }
 

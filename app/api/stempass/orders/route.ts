@@ -1,0 +1,15 @@
+import crypto from "crypto";
+import { NextRequest,NextResponse } from "next/server";
+import TagProduct from "@/app/api/model/tagProduct.model";
+import TagPrice from "@/app/api/model/tagPrice.model";
+import TagOrder from "@/app/api/model/tagOrder.model";
+import ProviderDevice from "@/app/api/model/providerDevice.model";
+import StemPassTag from "@/app/api/model/stempassTag.model";
+import { verifyStemPassAdmin } from "@/lib/stempassAuth";
+
+export async function GET(request:NextRequest){const auth=await verifyStemPassAdmin(request,{area:"tags",action:"view"});if(auth.error)return auth.error;const orders=await TagOrder.find({organizationId:auth.admin.organizationId}).sort({createdAt:-1}).lean();return NextResponse.json({orders});}
+export async function POST(request:NextRequest){
+ const auth=await verifyStemPassAdmin(request,{area:"tags",action:"manage"});if(auth.error)return auth.error;const body=await request.json();const requested=Array.isArray(body.items)?body.items.filter((item:any)=>Number(item.quantity)>0):[];if(!requested.length)return NextResponse.json({error:"Select at least one tag quantity"},{status:400});const now=new Date();const items=[];let currency="",totalAmount=0;
+ for(const requestedItem of requested){const quantity=Math.floor(Number(requestedItem.quantity));const product:any=await TagProduct.findOne({_id:requestedItem.tagProductId,isActive:true}).lean();if(!product)return NextResponse.json({error:"A selected tag product is unavailable"},{status:409});const price:any=await TagPrice.findOne({tagProductId:product._id,isActive:true,effectiveFrom:{$lte:now},$or:[{effectiveTo:null},{effectiveTo:{$gt:now}}]}).sort({effectiveFrom:-1}).lean();if(!price)return NextResponse.json({error:`${product.name} does not have an active price`},{status:409});if(currency&&currency!==price.currency)return NextResponse.json({error:"All order items must use the same currency"},{status:409});currency=price.currency;const deviceCount=await ProviderDevice.countDocuments({tagProductId:product._id,mappingStatus:"confirmed",status:"online"});const allocatedCount=await StemPassTag.countDocuments({tagProductId:product._id});const reserved:any[]=await TagOrder.aggregate([{$match:{status:{$in:["awaiting_payment","paid","allocating"]}}},{$unwind:"$items"},{$match:{"items.tagProductId":product._id}},{$group:{_id:null,count:{$sum:"$items.quantity"}}}]);const available=Math.max(0,deviceCount-allocatedCount-(reserved[0]?.count||0));if(quantity>available)return NextResponse.json({error:`Only ${available} ${product.name} tags are currently available`},{status:409});items.push({tagProductId:product._id,productName:product.name,sku:product.sku,image:product.images?.[0]||"",quantity,unitAmount:price.unitAmount,currency:price.currency});totalAmount+=quantity*price.unitAmount;}
+ const order=await TagOrder.create({organizationId:auth.admin.organizationId,orderNumber:`SP-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`,items,totalAmount,currency,status:"awaiting_payment",requestedBy:auth.admin.id});return NextResponse.json({order,checkoutRequired:true},{status:201});
+}

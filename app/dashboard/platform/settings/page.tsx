@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Global policies" panelDescription="Platform-only operational and billing configuration."/>}

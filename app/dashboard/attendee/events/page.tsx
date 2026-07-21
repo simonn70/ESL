@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Registered events" panelDescription="Upcoming, completed, and cancelled attendee registrations."/>}

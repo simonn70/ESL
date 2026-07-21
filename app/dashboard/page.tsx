@@ -3,14 +3,21 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAdminStore } from '@/lib/adminStore';
+import { dashboardHomeFor } from '@/lib/dashboardAccess';
 
 export default function DashboardEntryPage() {
   const router = useRouter();
-  const { token } = useAdminStore();
+  const { admin, hasHydrated, sessionStatus, verifyToken } = useAdminStore();
 
   useEffect(() => {
-    router.replace(token ? '/dashboard/admin' : '/admin/login');
-  }, [token, router]);
+    if (!hasHydrated) return;
+    if (sessionStatus === 'authenticated') {
+      router.replace(dashboardHomeFor(admin));
+      return;
+    }
+    if (sessionStatus === 'idle') void verifyToken();
+    if (sessionStatus === 'unauthenticated') router.replace('/admin/login');
+  }, [admin, hasHydrated, router, sessionStatus, verifyToken]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface-page">

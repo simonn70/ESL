@@ -1,0 +1,1 @@
+import StandardPage from "@/components/dashboard/StandardPage"; export default function Page(){return <StandardPage panelTitle="Platform audit events" panelDescription="Administrative access, pricing, organization state, credits, and security events."/>}

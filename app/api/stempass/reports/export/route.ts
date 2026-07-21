@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import StemPassAttendee from "@/app/api/model/stempassAttendee.model";
 import StemPassCheckInLog from "@/app/api/model/stempassCheckInLog.model";
-import StemPassSeat from "@/app/api/model/stempassSeat.model";
+import StemPassTag from "@/app/api/model/stempassTag.model";
 import { verifyStemPassAdmin } from "@/lib/stempassAuth";
 import { toCsv } from "@/lib/stempassTokens";
 
@@ -17,19 +17,19 @@ export async function GET(request: NextRequest) {
 
   let rows: Record<string, unknown>[] = [];
 
-  if (type === "seat-occupancy") {
-    const seats = await StemPassSeat.find({ eventId }).sort({ section: 1, row: 1, number: 1 }).lean();
-    rows = seats.map((seat) => ({
-      label: seat.label,
-      section: seat.section,
-      row: seat.row,
-      number: seat.number,
-      type: seat.type,
-      status: seat.status,
-      attendeeId: seat.attendeeId || "",
+  if (type === "tag-assignments") {
+    const tags = await StemPassTag.find({ organizationId: auth.admin.organizationId, eventId }).sort({ code: 1 }).lean();
+    rows = tags.map((tag) => ({
+      code: tag.code,
+      label: tag.label,
+      externalId: tag.externalId,
+      status: tag.status,
+      attendeeId: tag.attendeeId || "",
+      syncStatus: tag.syncStatus,
+      lastSyncedAt: tag.lastSyncedAt || "",
     }));
   } else if (type === "check-in-timeline") {
-    const logs = await StemPassCheckInLog.find({ eventId }).sort({ createdAt: 1 }).lean();
+    const logs = await StemPassCheckInLog.find({ organizationId: auth.admin.organizationId, eventId }).sort({ createdAt: 1 }).lean();
     rows = logs.map((log) => ({
       createdAt: log.createdAt,
       status: log.status,
@@ -38,16 +38,17 @@ export async function GET(request: NextRequest) {
     }));
   } else {
     const statusFilter = type === "no-shows" ? { status: "no_show" } : {};
-    const attendees = await StemPassAttendee.find({ eventId, ...statusFilter }).sort({ lastName: 1 }).lean();
+    const attendees = await StemPassAttendee.find({ organizationId: auth.admin.organizationId, eventId, ...statusFilter }).sort({ lastName: 1 }).lean();
     rows = attendees.map((attendee) => ({
       firstName: attendee.firstName,
       lastName: attendee.lastName,
       email: attendee.email,
       phone: attendee.phone,
       company: attendee.company,
+      team: attendee.team,
       role: attendee.role,
       status: attendee.status,
-      seatLabel: attendee.seatLabel,
+      tagCode: attendee.tagCode,
       checkedInAt: attendee.checkedInAt || "",
     }));
   }
